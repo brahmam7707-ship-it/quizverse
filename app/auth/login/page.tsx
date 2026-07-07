@@ -1,0 +1,139 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabase";
+
+export default function LoginPage() {
+  const router = useRouter();
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const handleLogin = async () => {
+    if (!email.trim() || !password.trim()) {
+      alert("Please fill all fields.");
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (error) throw error;
+
+      router.push("/dashboard");
+    } catch (error: any) {
+      alert(error.message);
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-600 via-indigo-700 to-purple-800 flex items-center justify-center px-4 py-8">
+
+      <div className="w-full max-w-md bg-white/10 backdrop-blur-lg border border-white/20 rounded-3xl shadow-2xl p-6 sm:p-8">
+
+        <div className="text-center mb-8">
+
+          <h1 className="text-4xl font-bold text-white">
+            Welcome Back
+          </h1>
+
+          <p className="text-gray-200 mt-2">
+            Login to continue to QuizVerse
+          </p>
+
+        </div>
+
+        <div className="space-y-5">
+
+          <div>
+            <label className="block text-white mb-2 font-medium">
+              Email
+            </label>
+
+            <input
+              type="email"
+              placeholder="Enter your email"
+              className="w-full rounded-xl px-4 py-3 bg-white text-gray-800 outline-none focus:ring-4 focus:ring-blue-300"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
+
+          <div>
+
+            <label className="block text-white mb-2 font-medium">
+              Password
+            </label>
+
+            <div className="relative">
+
+              <input
+                type={showPassword ? "text" : "password"}
+                placeholder="Enter your password"
+                className="w-full rounded-xl px-4 py-3 pr-14 bg-white text-gray-800 outline-none focus:ring-4 focus:ring-blue-300"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-600 font-semibold"
+              >
+                {showPassword ? "Hide" : "Show"}
+              </button>
+
+            </div>
+
+          </div>
+
+          <button
+            onClick={handleLogin}
+            disabled={loading}
+            className="w-full bg-yellow-400 text-black py-3 rounded-xl font-bold text-lg hover:bg-yellow-300 transition duration-300 disabled:bg-gray-400"
+          >
+            {loading ? "Logging in..." : "Login"}
+          </button>
+
+        </div>
+
+        <div className="text-center mt-8 text-white">
+
+          Don't have an account?{" "}
+          <Link
+            href="/auth/signup"
+            className="text-yellow-300 font-bold hover:underline"
+          >
+            Sign Up
+          </Link>
+
+        </div>
+
+        <div className="text-center mt-6">
+
+          <Link
+            href="/"
+            className="text-gray-200 hover:text-white underline"
+          >
+            ← Back to Home
+          </Link>
+
+        </div>
+
+      </div>
+
+    </div>
+  );
+}
